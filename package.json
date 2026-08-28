@@ -1,0 +1,20 @@
+{
+  "name": "armazem",
+  "version": "0.1.0",
+  "description": "Sistema de controle de estoque do ARMAZEM, com webhook de sincronizacao para o Estoque PRO",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0"
+  }
+}

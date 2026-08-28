@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+
+<h1><%= product && product.id ? 'Editar produto' : 'Novo produto' %></h1>
+
+<% if (error) { %><div class="alert">[!] <%= error %></div><% } %>
+
+<form method="POST" action="<%= product && product.id ? `/produtos/${product.id}/editar` : '/produtos/novo' %>" class="form">
+  <label>SKU
+    <input type="text" name="sku" value="<%= product ? product.sku : '' %>" required>
+  </label>
+  <label>Nome
+    <input type="text" name="name" value="<%= product ? product.name : '' %>" required>
+  </label>
+  <label>Unidade
+    <input type="text" name="unit" value="<%= product ? product.unit : 'UN' %>">
+  </label>
+  <label>Estoque minimo
+    <input type="number" step="0.01" name="min_stock" value="<%= product ? product.min_stock : 0 %>">
+  </label>
+
+  <% if (!(product && product.id)) { %>
+    <label>Estoque inicial
+      <input type="number" step="0.01" name="current_stock" value="0">
+    </label>
+    <label>Custo medio inicial (R$)
+      <input type="number" step="0.01" name="avg_cost" value="0">
+    </label>
+  <% } %>
+
+  <label>Preco de venda (R$)
+    <input type="number" step="0.01" name="sale_price" value="<%= product ? product.sale_price : 0 %>">
+  </label>
+
+  <% if (product && product.id) { %>
+    <label class="checkbox">
+      <input type="checkbox" name="active" <%= (product.active === undefined || Number(product.active) === 1) ? 'checked' : '' %>>
+      Ativo
+    </label>
+  <% } %>
+
+  <button type="submit" class="btn">Salvar</button>
+  <a class="btn-secondary" href="/produtos">Cancelar</a>
+</form>
+
+<%- include('partials/footer') %>

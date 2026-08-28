@@ -1,0 +1,86 @@
+<%- include('partials/header') %>
+
+<h1>Movimentacoes</h1>
+
+<% if (error) { %><div class="alert">[!] <%= error %></div><% } %>
+
+<section class="panel">
+  <h2>Nova movimentacao</h2>
+  <form method="POST" action="/movimentacoes" class="form" id="mov-form">
+    <label>Produto
+      <select name="product_id" required>
+        <option value="">Selecione...</option>
+        <% products.forEach(p => { %>
+          <option value="<%= p.id %>" data-avgcost="<%= p.avg_cost %>" data-price="<%= p.sale_price %>">
+            <%= p.sku %> - <%= p.name %> (saldo: <%= p.current_stock %> <%= p.unit %>)
+          </option>
+        <% }) %>
+      </select>
+    </label>
+
+    <label>Tipo
+      <select name="type" id="mov-type" required>
+        <option value="ENTRADA">Entrada</option>
+        <option value="SAIDA">Saida</option>
+        <option value="AJUSTE">Ajuste (use negativo para reduzir)</option>
+        <option value="TRANSFERENCIA">Transferencia para outra unidade</option>
+      </select>
+    </label>
+
+    <label>Quantidade
+      <input type="number" step="0.01" name="quantity" required>
+    </label>
+
+    <label class="field-cost">Custo unitario (R$) <span class="muted">(entrada / ajuste positivo)</span>
+      <input type="number" step="0.01" name="unit_cost" id="unit_cost">
+    </label>
+
+    <label class="field-price">Preco unitario de venda (R$) <span class="muted">(saida / transferencia)</span>
+      <input type="number" step="0.01" name="unit_price" id="unit_price">
+    </label>
+
+    <label class="field-dest">Destino <span class="muted">(ex.: LOJA A)</span>
+      <input type="text" name="destination" id="destination">
+    </label>
+
+    <label>Documento de referencia
+      <input type="text" name="reference_doc" placeholder="NF, pedido, etc.">
+    </label>
+
+    <label>Motivo / observacao
+      <input type="text" name="reason">
+    </label>
+
+    <button type="submit" class="btn">Registrar movimentacao</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Historico (200 mais recentes)</h2>
+  <table>
+    <thead>
+      <tr><th>Data</th><th>SKU</th><th>Produto</th><th>Tipo</th><th>Qtd</th><th>Custo unit.</th><th>Preco unit.</th><th>Valor total</th><th>Saldo apos</th><th>Destino</th><th>Ref.</th></tr>
+    </thead>
+    <tbody>
+      <% movements.forEach(m => { %>
+        <tr>
+          <td><%= m.created_at %></td>
+          <td><%= m.sku %></td>
+          <td><%= m.product_name %></td>
+          <td><span class="tag tag-<%= m.type %>"><%= m.type %></span></td>
+          <td><%= m.quantity %> <%= m.unit %></td>
+          <td>R$ <%= m.unit_cost.toFixed(2) %></td>
+          <td>R$ <%= m.unit_price.toFixed(2) %></td>
+          <td>R$ <%= m.total_value.toFixed(2) %></td>
+          <td><%= m.balance_after %></td>
+          <td><%= m.destination || '-' %></td>
+          <td><%= m.reference_doc || '-' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<script src="/js/movements.js"></script>
+
+<%- include('partials/footer') %>

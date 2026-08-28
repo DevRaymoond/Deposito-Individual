@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+
+<h1>Dashboard</h1>
+
+<div class="cards">
+  <div class="card">
+    <span class="card-label">Produtos ativos</span>
+    <span class="card-value"><%= totals.total_products %></span>
+  </div>
+  <div class="card">
+    <span class="card-label">Unidades em estoque</span>
+    <span class="card-value"><%= totals.total_units %></span>
+  </div>
+  <div class="card">
+    <span class="card-label">Valor total em estoque</span>
+    <span class="card-value">R$ <%= totals.total_value.toFixed(2) %></span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Estoque baixo</h2>
+    <% if (lowStock.length === 0) { %>
+      <p class="muted">Nenhum produto abaixo do estoque minimo.</p>
+    <% } else { %>
+      <table>
+        <thead><tr><th>SKU</th><th>Produto</th><th>Saldo</th><th>Minimo</th></tr></thead>
+        <tbody>
+          <% lowStock.forEach(p => { %>
+            <tr>
+              <td><%= p.sku %></td>
+              <td><%= p.name %></td>
+              <td class="warn"><%= p.current_stock %> <%= p.unit %></td>
+              <td><%= p.min_stock %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+
+  <section class="panel">
+    <h2>Status dos webhooks (Estoque PRO)</h2>
+    <% if (webhookStats.length === 0) { %>
+      <p class="muted">Nenhum evento enviado ainda.</p>
+    <% } else { %>
+      <ul class="stat-list">
+        <% webhookStats.forEach(s => { %>
+          <li><span class="badge badge-<%= s.status %>"><%= s.status %></span> <%= s.n %> evento(s)</li>
+        <% }) %>
+      </ul>
+    <% } %>
+    <a class="btn-link" href="/configuracoes">Ver configuracao e log de entregas &rarr;</a>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Ultimas movimentacoes</h2>
+  <% if (recentMovements.length === 0) { %>
+    <p class="muted">Nenhuma movimentacao registrada ainda.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Qtd</th><th>Saldo apos</th></tr></thead>
+      <tbody>
+        <% recentMovements.forEach(m => { %>
+          <tr>
+            <td><%= m.created_at %></td>
+            <td><%= m.sku %> - <%= m.product_name %></td>
+            <td><span class="tag tag-<%= m.type %>"><%= m.type %></span></td>
+            <td><%= m.quantity %> <%= m.unit %></td>
+            <td><%= m.balance_after %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

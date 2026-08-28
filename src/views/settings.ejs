@@ -1,0 +1,97 @@
+<%- include('partials/header') %>
+
+<h1>Integracao com o Estoque PRO</h1>
+
+<% if (saved) { %><div class="alert alert-ok">Configuracao salva.</div><% } %>
+<% if (error) { %><div class="alert"><%= error %></div><% } %>
+
+<section class="panel">
+  <h2>Acesso ao painel</h2>
+  <form method="POST" action="/configuracoes/senha" class="form">
+    <label>Usuario
+      <input type="text" name="username" value="<%= settings.admin_username %>" required>
+    </label>
+    <label>Senha atual
+      <input type="password" name="current_password" required>
+    </label>
+    <label>Nova senha <span class="muted">(deixe em branco para manter a atual)</span>
+      <input type="password" name="new_password" minlength="6">
+    </label>
+    <button type="submit" class="btn">Atualizar acesso</button>
+  </form>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Webhook de saida (ARMAZEM &rarr; Estoque PRO)</h2>
+    <form method="POST" action="/configuracoes" class="form">
+      <label>ID deste armazem
+        <input type="text" name="armazem_id" value="<%= settings.armazem_id %>">
+      </label>
+      <label>Nome deste armazem
+        <input type="text" name="armazem_nome" value="<%= settings.armazem_nome %>">
+      </label>
+      <label>URL do webhook no Estoque PRO
+        <input type="url" name="webhook_url" placeholder="https://estoquepro.exemplo.com/webhooks/armazem" value="<%= settings.webhook_url %>">
+      </label>
+      <label class="checkbox">
+        <input type="checkbox" name="webhook_enabled" <%= settings.webhook_enabled === '1' ? 'checked' : '' %>>
+        Envio de webhook ativo
+      </label>
+      <label>Chave secreta (assinatura HMAC SHA-256)
+        <input type="text" name="webhook_secret" value="<%= settings.webhook_secret %>">
+      </label>
+      <button type="submit" class="btn">Salvar</button>
+    </form>
+    <form method="POST" action="/configuracoes/gerar-secret" style="margin-top:8px">
+      <button type="submit" class="btn-secondary">Gerar nova chave secreta</button>
+    </form>
+    <form method="POST" action="/configuracoes/testar-webhook" style="margin-top:8px">
+      <button type="submit" class="btn-secondary">Enviar evento de teste (ping)</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>API de leitura (Estoque PRO &rarr; ARMAZEM, modo pull)</h2>
+    <p class="muted">Use como fallback caso o webhook falhe. Envie o header <code>X-Api-Key</code> nas chamadas.</p>
+    <ul>
+      <li><code>GET /api/stock/snapshot</code> — saldo e valor atual de todos os produtos</li>
+      <li><code>GET /api/movements?since=2026-08-01T00:00:00Z</code> — movimentacoes desde uma data</li>
+    </ul>
+    <label>API key atual
+      <input type="text" value="<%= settings.api_key %>" readonly onclick="this.select()">
+    </label>
+    <form method="POST" action="/configuracoes/gerar-api-key">
+      <button type="submit" class="btn-secondary">Gerar nova API key</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Log de entregas de webhook (30 mais recentes)</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Evento</th><th>Status</th><th>HTTP</th><th>Tentativas</th><th>Ultima tentativa</th><th>Resposta</th><th></th></tr></thead>
+    <tbody>
+      <% deliveries.forEach(d => { %>
+        <tr>
+          <td><%= d.id %></td>
+          <td><%= d.event %></td>
+          <td><span class="badge badge-<%= d.status %>"><%= d.status %></span></td>
+          <td><%= d.http_status || '-' %></td>
+          <td><%= d.attempt_count %></td>
+          <td><%= d.last_attempt_at || '-' %></td>
+          <td class="truncate" title="<%= d.response_body %>"><%= (d.response_body || '').slice(0, 60) %></td>
+          <td>
+            <% if (d.status === 'failed') { %>
+              <form method="POST" action="/configuracoes/reenviar/<%= d.id %>">
+                <button type="submit" class="btn-link">reenviar</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('partials/footer') %>

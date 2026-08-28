@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Produtos</h1>
+  <a class="btn" href="/produtos/novo">+ Novo produto</a>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>SKU</th><th>Nome</th><th>Unidade</th><th>Saldo</th><th>Custo medio</th><th>Preco venda</th><th>Valor em estoque</th><th>Status</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% products.forEach(p => { %>
+      <tr>
+        <td><%= p.sku %></td>
+        <td><%= p.name %></td>
+        <td><%= p.unit %></td>
+        <td class="<%= p.current_stock <= p.min_stock ? 'warn' : '' %>"><%= p.current_stock %></td>
+        <td>R$ <%= p.avg_cost.toFixed(2) %></td>
+        <td>R$ <%= p.sale_price.toFixed(2) %></td>
+        <td>R$ <%= (p.current_stock * p.avg_cost).toFixed(2) %></td>
+        <td><%= p.active ? 'Ativo' : 'Inativo' %></td>
+        <td><a href="/produtos/<%= p.id %>/editar">editar</a></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<%- include('partials/footer') %>
